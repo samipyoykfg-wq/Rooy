@@ -1,0 +1,24 @@
+- name: Start SSH via Cloudflare
+  run: |
+    echo "🚀 STARTING SSH VIA CLOUDFLARE"
+    
+    # تثبيت cloudflared
+    wget -q https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+    chmod +x cloudflared-linux-amd64
+    sudo mv cloudflared-linux-amd64 /usr/local/bin/cloudflared
+    
+    # تشغيل SSH
+    sudo systemctl start ssh
+    
+    # إنشاء النفق وعرض الرابط
+    echo "⏳ جاري إنشاء النفق..."
+    timeout 30s cloudflared tunnel --url ssh://localhost:22 &
+    sleep 5
+    
+    # الحصول على الرابط
+    echo "🔐 SSH:"
+    curl -s http://localhost:4040/api/tunnels | jq -r '.tunnels[0].public_url' || echo "⚠️ لم يتم العثور على الرابط"
+    
+    echo ""
+    echo "⏳ الجلسة مستمرة..."
+    sleep infinity
